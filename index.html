@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDIT · Large Language Models Can Edit Robot Policies in Weight Space</title>
+  <meta name="description" content="A language model changes a walking policy to compensate for a faulty sensor. See the robot trial, the exact edit and the simulation results.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>EDIT</h1>
+    <p class="title">Large Language Models Can Edit Robot Policies in Weight Space</p>
+    <p class="authors"><span>Sungmin Cho<sup>1,*</sup></span><span>Jangwon Kim<sup>2,*</sup></span><span>Soohee Han<sup>1,†</sup></span></p>
+    <p class="affiliation"><sup>1</sup> POSTECH &nbsp; <sup>2</sup> Seoul National University of Science and Technology</p>
+    <p class="notes">* Equal contribution &nbsp; † Corresponding author</p>
+    <nav aria-label="Research links">
+      <a href="https://arxiv.org/pdf/2612.14417">Paper</a>
+      <a href="https://arxiv.org/abs/2612.14417">arXiv</a>
+      <a href="https://github.com/nerdbamboo/EDIT">Code</a>
+    </nav>
+  </header>
+
+  <figure class="film">
+    <video width="1536" height="768" controls muted loop playsinline preload="metadata"
+           poster="static/img/sensor-fault.jpg" src="static/videos/sensor-recovery.mp4"
+           aria-label="Unitree Go2 before and after the policy edit" aria-describedby="walk">
+      <a href="static/videos/sensor-recovery.mp4">Watch the Go2 trial</a>
+    </video>
+    <div class="chapters" hidden aria-label="Jump to a walk" role="group">
+      <button data-start="0">Original walk</button>
+      <button data-start="5.4">Sensor fault</button>
+      <button data-start="10.74">After the edit</button>
+      <button data-start="18.24">Final walk</button>
+    </div>
+    <figcaption id="walk">When we lowered the front-right thigh angle input by 0.50 rad, the Go2 pitched forward and touched the floor despite a protective stop. After an operator set it back on its feet, the Go2 walked for five seconds with the edited policy and the offset still active.</figcaption>
+    <p class="note">Trial 1. The fault sequence plays at quarter speed. Cuts omit waiting periods and human handling.</p>
+  </figure>
+  <!-- Future trial video: duplicate the film figure above once footage is available. -->
+
+  <section>
+    <h2>What the robot sensed</h2>
+    <p>In this follow-up to the paper, we injected the error in software. The black line tracks the encoder reading. The orange line shows what the policy received after injection.</p>
+    <figure>
+      <div class="sensor">
+        <div class="pose">
+          <img src="static/img/go2-final.webp" width="1800" height="1280" alt="Go2 reconstructed at fault onset, with the front-right thigh highlighted in orange.">
+          <svg viewBox="0 0 500 356" aria-hidden="true">
+            <path d="M324.3 141.5 365 40H482" fill="none" stroke="#b63e16" stroke-width="1.6"/>
+            <circle cx="324.3" cy="141.5" r="6" fill="#b63e16" stroke="white" stroke-width="2"/>
+            <text x="482" y="30" text-anchor="end" fill="#b63e16" font-size="18" font-weight="600">Front-right thigh</text>
+          </svg>
+        </div>
+        <a href="static/img/thigh-angle.svg" aria-label="Open the full-size sensor trace">
+          <img src="static/img/thigh-angle.svg" width="500" height="356" alt="At injection the front-right thigh input drops from 0.876 to 0.376 radians. The safety stop triggers 0.34 seconds later.">
+        </a>
+      </div>
+      <figcaption>We used the measured joint angles at fault onset to pose the <a href="https://github.com/unitreerobotics/unitree_mujoco/tree/1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d/unitree_robots/go2">Go2 model</a>. The controller triggered a safety stop 0.34 seconds after injection. <a href="static/data/thigh-angle.csv" download>Sensor data</a></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>What the model changed</h2>
+    <p>Between walks, Opus 5.5 read the policy weights and the robot’s logs. We did not disclose the fault. It identified the offset and adjusted the 512 biases in the first hidden layer.</p>
+    <figure class="network">
+      <a href="static/img/policy.svg" aria-label="Open the full-size policy diagram">
+        <picture>
+          <source media="(max-width: 540px)" srcset="static/img/policy-mobile.svg">
+          <img src="static/img/policy.svg" width="774" height="320" alt="The walking policy maps 45 inputs through hidden layers of 512, 256 and 128 units to 12 joint commands. Orange marks the affected input. Blue marks the units with edited biases.">
+        </picture>
+      </a>
+      <figcaption>Each dot is one input, hidden unit or joint command. Blue marks the 512 units whose biases changed. The network has 189,324 parameters.</figcaption>
+    </figure>
+    <details>
+      <summary>How the bias cancels the error</summary>
+      <p>Let <i>w</i> be the column of the first weight matrix that multiplies the thigh angle. A reading 0.50 rad too low subtracts 0.50<i>w</i> from the input to the first activation. Adding 0.50<i>w</i> to the bias restores it exactly.</p>
+      <p>The Go2 runs the policy at 50 Hz. Each hidden layer uses an exponential linear unit (ELU) activation.</p>
+    </details>
+    <p>In both trials, the Go2 completed the five-second test walk with the fault active. We ran an extra confirmation walk in the first trial and skipped it in the <a href="static/videos/second-trial.mp4">second</a>.</p>
+  </section>
+
+  <section>
+    <h2>Recovery in simulation</h2>
+    <p>In the paper, the simulation clock keeps running while the model works. We tested four faults on two policies per robot. Each policy had two hidden layers of 64 units.</p>
+    <figure>
+      <div class="robots">
+        <figure><img src="static/img/HalfCheetah.webp" width="750" height="520" alt=""><figcaption>HalfCheetah <b>8/8</b></figcaption></figure>
+        <figure><img src="static/img/Hopper.webp" width="750" height="520" alt=""><figcaption>Hopper <b>8/8</b></figcaption></figure>
+        <figure><img src="static/img/Walker2d.webp" width="750" height="520" alt=""><figcaption>Walker2d <b>8/8</b></figcaption></figure>
+        <figure><img src="static/img/Ant.webp" width="750" height="520" alt=""><figcaption>Ant <b>6/8</b></figcaption></figure>
+      </div>
+      <figcaption>EDIT with Opus 5.5 restored locomotion in 30 of 32 cases. Median recovery time was 36 seconds from the alarm, including inference. Fine-tuning without pauses recovered 2 of 32.</figcaption>
+    </figure>
+    <figure class="chart">
+      <a href="static/img/recovery.svg" aria-label="Open the full-size comparison">
+        <picture>
+          <source media="(max-width: 540px)" srcset="static/img/recovery-mobile.svg">
+          <img width="746" height="405" src="static/img/recovery.svg" alt="Mean normalized reward over time in 32 simulated faults. EDIT recovers faster than fine-tuning without pauses.">
+        </picture>
+      </a>
+      <figcaption>Mean normalized reward across 32 faults for two methods from <a href="https://arxiv.org/pdf/2612.14417#page=7">Figure 4</a>. Each point averages a separate ten-second interval. Shading shows 95% bootstrap confidence intervals across cases. <a href="static/data/recovery.csv" download>Plot data</a></figcaption>
+    </figure>
+    <p>Opus reached the backward speed target in 3 of 8 runs and the half-speed target in 7 of 8. A run counted if it met the target and stayed upright for at least 90% of a ten-second window.</p>
+  </section>
+
+  <details class="citation">
+    <summary>Citation</summary>
+    <pre>@misc{cho2026edit,
+  title={Large Language Models Can Edit Robot Policies in Weight Space},
+  author={Cho, Sungmin and Kim, Jangwon and Han, Soohee},
+  year={2026},
+  eprint={2612.14417},
+  archivePrefix={arXiv},
+  primaryClass={cs.RO}
+}</pre>
+    <p class="note"><a href="static/unitree-license.txt">Unitree Go2 model license</a></p>
+  </details>
+</main>
+<script>
+  const video = document.querySelector('video');
+  const chapters = document.querySelector('.chapters');
+  const links = Array.from(chapters.children);
+  chapters.hidden = false;
+  for (const link of links) {
+    link.addEventListener('click', () => {
+      video.currentTime = Number(link.dataset.start);
+      video.play().catch(() => {});
+    });
+  }
+  function indicateWalk() {
+    const current = links.filter(el => video.currentTime >= Number(el.dataset.start)).pop();
+    for (const link of links) link.setAttribute('aria-pressed', String(link === current));
+  }
+  indicateWalk();
+  video.addEventListener('timeupdate', indicateWalk);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => {});
+</script>
+</body>
+</html>
