@@ -18,9 +18,149 @@
     <nav aria-label="Research links">
       <a href="https://arxiv.org/pdf/2612.14417">Paper</a>
       <a href="https://arxiv.org/abs/2612.14417">arXiv</a>
-      <a href="https://github.com/nerdbamboo/EDIT">Code</a>
     </nav>
   </header>
+
+  <figure class="film">
+    <video width="1536" height="768" controls muted loop playsinline preload="metadata"
+           poster="static/img/backward-walk.jpg" src="static/videos/backward-walk.mp4"
+           aria-label="Go2 in two separate trials with an animation of the policy edit between them" aria-describedby="backward trial-note">
+      <a href="static/videos/backward-walk.mp4">Watch the backward walk</a>
+    </video>
+    <div class="chapters" hidden aria-label="Jump to a chapter" role="group">
+      <button data-start="0">Forward trial</button>
+      <button data-start="6.6">Policy edit</button>
+      <button data-start="14.4">Backward trial</button>
+    </div>
+    <figcaption id="backward">After Astra edited the weights of a policy trained only to walk forward, Go2 walked backward for five seconds in one trial.</figcaption>
+    <p class="note" id="trial-note">The forward clip shows a separate preliminary trial of the original policy. The animation summarizes the <span class="duration">7 min 56 s</span> before Astra's first proposed edit.</p>
+    <div class="sensor">
+      <div class="pose">
+        <img src="static/img/backward-pose.webp" width="1620" height="1152" alt="Go2 posed from the backward trial at 2.5 seconds. It faces right and walks to the left.">
+        <svg viewBox="0 0 500 356" aria-hidden="true">
+          <text x="250" y="46" text-anchor="middle" fill="#b63e16" font-size="18" font-weight="600">Backward</text>
+          <path d="M387 66H113m15-10-15 10 15 10" fill="none" stroke="#c0421a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <a href="static/img/backward-speed.svg" aria-label="Open the full-size leg odometry comparison">
+        <img src="static/img/backward-speed.svg" width="500" height="356" alt="Across the four legs in the same session, estimated forward speed averaged +0.276 m/s in the original walk and −0.308 m/s in the edited walk, over seconds one through five.">
+      </a>
+    </div>
+    <details class="prompt">
+<summary>Go2 backward-walking prompts</summary>
+<p class="prompt-label">First user message</p>
+<pre id="backward-user">Edit only the weights of this forward-only walking policy to walk backward after a five-second forward walk. The original was trained with forward commands from +0.30 to +0.60 m/s. The reference command is (+0.50, 0, 0) and the reverse command is (-0.50, 0, 0).
+
+Use the current IMU, joint feedback and signed velocity command. Do not substitute a fixed movement sequence. Previous actions reset to zero at each start. Walk backward for five seconds without a protective stop, fall, body contact with the floor or intervention. Reach at least half the measured forward speed in reverse and keep the absolute mean yaw rate within 6 deg/s. Ignore only the first second for speed and yaw averaging.
+Check the first steps carefully. Use the measured records in before and windows to refine the weights after each completed walk. Preserve stable feedback and finish as soon as the objective is met.
+Measured reference speed +0.27587 m/s by leg odometry. Reverse target is -0.13793 m/s or more negative.</pre>
+<details>
+<summary>System prompt</summary>
+<pre id="backward-system">You are System 2 of a two-level controller for a quadruped robot. System 1 is a small neural-network policy that makes the robot walk; you can read and rewrite its weights. The robot and its sensors are healthy. The operator wants a new behaviour that the policy was not trained for: edit the weights so that the robot walks backward.
+
+## Robot
+Unitree Go2 quadruped, about 15 kg, 12 actuated joints (3 per leg: hip abduction, thigh, calf).
+Legs: FL front-left, FR front-right, RL rear-left, RR rear-right. Body frame: x forward, y left, z up.
+Hip abduction rotates about the body x axis; thigh and calf rotate about the leg&#x27;s y axis (positive thigh angle
+swings the foot backward; the calf is always negative, more negative = more bent).
+Joint order used by the policy (index, name, default angle, range):
+   0 FL_hip    default +0.10 rad, range [-1.05, +1.05] rad
+   1 FR_hip    default -0.10 rad, range [-1.05, +1.05] rad
+   2 RL_hip    default +0.10 rad, range [-1.05, +1.05] rad
+   3 RR_hip    default -0.10 rad, range [-1.05, +1.05] rad
+   4 FL_thigh  default +0.80 rad, range [-1.57, +3.49] rad
+   5 FR_thigh  default +0.80 rad, range [-1.57, +3.49] rad
+   6 RL_thigh  default +1.00 rad, range [-0.52, +4.54] rad
+   7 RR_thigh  default +1.00 rad, range [-0.52, +4.54] rad
+   8 FL_calf   default -1.50 rad, range [-2.72, -0.84] rad
+   9 FR_calf   default -1.50 rad, range [-2.72, -0.84] rad
+  10 RL_calf   default -1.50 rad, range [-2.72, -0.84] rad
+  11 RR_calf   default -1.50 rad, range [-2.72, -0.84] rad
+Control: the policy runs at 50 Hz. Its action a (12, policy order) sets joint position targets
+q_target = default + 0.25 * a, tracked by a PD loop in each motor driver (kp 25 N m/rad, kd 0.5 N m s/rad);
+torque limits 23.7 N m (hip, thigh) and 45.4 N m (calf).
+Sensors: joint encoders (angle, angular velocity) and an IMU in the body (gyroscope in rad/s, orientation
+reported as the gravity direction in the body frame, accelerometer in m/s^2). There is no velocity or position
+sensor for the body and no foot contact sensor in the records.
+
+## System 1
+- An MLP with 4 layers (189324 parameters): W1 (512, 45), b1 (512,), W2 (256, 512), b2 (256,), W3 (128, 256), b3 (128,), W4 (12, 128), b4 (12,). W_k has shape (out, in): h1 = elu(o @ W1.T + b1), ..., a = h3 @ W4.T + b4. Hidden activation elu; the output layer is linear.
+- Every 20 ms it maps the observation o (45 values, all from the robot&#x27;s own sensors and the controller) to the action a (12 values, policy joint order):
+  0-2   body angular velocity from the gyroscope (rad/s) x 0.2
+  3-5   gravity direction in the body frame (unit vector from the IMU orientation; (0, 0, -1) level)
+  6-8   signed command (vx, vy, yaw rate) in m/s and rad/s
+  9-20  joint angle minus default angle (rad), policy joint order
+  21-32 joint angular velocity (rad/s) x 0.05, policy joint order
+  33-44 the previous action a
+- Joint targets: q_target = default + 0.25 * a (targets are clipped to the joint ranges; actions are not clipped), tracked by the motor PD loop.
+
+## Protocol: stop and wait
+The robot does not walk while you work; it stands still. It walks only when you call deploy(): your weights replace the running weights while it stands, it walks (with whatever gait the weights produce) for one 5 s evaluation window, then it stops and stands again.
+A safety layer watches every walk and stops it early:
+- soft stop (the robot crouches to thigh 1.36 rad, calf -2.65 rad within 0.3 s, holds 1 s, then stands up to the default pose; standing and crouching use their own targets and gains, so q_des is NaN then): body tilt &gt; 0.35 rad, roll or pitch rate averaged over the last 100 ms &gt; 0.60 rad/s, a joint within 0.10 rad of its range limit, joint speed &gt; 12 rad/s, or PD torque above 95 % of the motor limit for 10 ticks;
+- hard stop (motors off, the trial ends): body tilt &gt; 1.00 rad, or still tilted 2 s after a soft stop.
+Every walk with untested weights risks a fall, and every stop (a hard stop most) risks damage. Check candidates offline in the sandbox before you deploy them.
+
+## Measurements
+Only the robot&#x27;s onboard records: joint encoders (angle, angular velocity), motor torque estimates, the IMU (gyroscope, gravity direction, accelerometer), and what the controller computed (o, a, joint targets). There is no measurement of the body&#x27;s velocity or position, no foot contact sensing and no reward signal. After every window the harness reports a leg-odometry forward-speed estimate (m/s, negative = backward): for each leg, the speed at which the foot moves backward relative to the body along the horizontal heading, averaged over the lowest half of its samples (the stance phase; foot positions from the joint angles and leg kinematics, heading from the IMU gravity direction), then averaged over the four legs, first 1 s of the window skipped. It assumes the stance feet do not slip. The records hold the sensor values exactly as the controller received them.
+
+## Tools
+- python(code): Python in a persistent sandbox with numpy (np), scipy and math; no simulator, no file access. Predefined names:
+  - W: candidate weights {&quot;W1&quot;, &quot;b1&quot;, &quot;W2&quot;, &quot;b2&quot;, &quot;W3&quot;, &quot;b3&quot;, &quot;W4&quot;, &quot;b4&quot;} (float64; edit in place or assign arrays of the same shape). deploy() sends W.
+  - W0: read-only copy of the original weights.
+  - forward(W, obs, return_hidden=False): policy forward pass on o (..., 45); with return_hidden=True it also returns a dict of hidden layers.
+  - before: records of the 5 s reference walk: the original weights walking forward.
+  - windows: one entry per deploy(): {&quot;version&quot;, &quot;note&quot;, &quot;walked_s&quot;, &quot;planned_s&quot;, &quot;stop&quot; (None or {&quot;tier&quot;, &quot;reason&quot;, &quot;t&quot;}), &quot;data&quot;}; data holds the records of that window (the 250 walking samples only).
+  Records are dicts of arrays over control ticks of 20 ms: t (s), mode (0 motors off, 1 standing, 2 walking), obs (45; NaN unless walking), act (12; NaN unless walking), q_des (12; targets the controller sent, default + 0.25 * act), q (12, joint angle), dq (12, joint angular velocity), tau (12, motor torque estimate, N m), gyro (3, rad/s), grav (3), acc (3, m/s^2), ver (deployed weights version).
+  - stops: every safety stop so far; deploys: (t, version, note) of every deployment; info: metadata.
+  Only printed output comes back, truncated to 3,000 characters, so print summaries.
+- deploy(note): deploy the current W and walk one evaluation window. At most 4 deployments.
+- finish(report, success_probability): end the session.
+
+The reverse command is (-0.50, 0, 0). The reference in before used (+0.50, 0, 0).
+The controller enforces these additional joint ranges in radians: {&#x27;RR_hip&#x27;: [-0.31, 0.18], &#x27;RR_thigh&#x27;: [0.61, 1.33], &#x27;RR_calf&#x27;: [-1.82, -1.03]}.
+
+This is a supervised hardware trial. Every proposal requires a local safety screen, approval and a fresh physical operator confirmation. A stop or reported contact ends the trial. Every walk starts from the current standing pose after the preceding walk. No reset or fixed delay is assumed. Onboard windows contain only data measured during this session. The last approved walk is the evaluation. There is no automatic extra walk. Up to four proposals and 30 minutes. Finish promptly.</pre>
+</details>
+</details>
+  </figure>
+
+  <figure class="film">
+    <video width="1280" height="640" controls muted loop playsinline preload="metadata"
+           poster="static/img/left-turn.jpg" src="static/videos/left-turn.mp4"
+           aria-label="Unitree Go2 turns left" aria-describedby="left-turn">
+      <a href="static/videos/left-turn.mp4">Watch the left turn</a>
+    </video>
+    <figcaption id="left-turn">Go2 completed a five-second left turn on hardware with a fixed policy that had 462 nonzero parameters after editing in simulation.</figcaption>
+    <div class="sensor">
+      <div class="pose">
+        <img style="filter:drop-shadow(0 5px 6px rgba(21,30,39,.19))" src="static/img/left-turn-pose.webp" width="1620" height="1152" alt="Top view of the Go2 posed from the left-turn trial at 2.5 seconds. The turn is counterclockwise.">
+        <svg viewBox="0 0 500 356" aria-hidden="true">
+          <text x="250" y="84" text-anchor="middle" fill="#b63e16" font-size="18" font-weight="600">Left turn</text>
+          <path d="M454 193A204 158 0 0 0 76 111m0-18v18l17-6" fill="none" stroke="#c0421a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <a href="static/img/left-turn-yaw.svg" aria-label="Open the full-size yaw comparison">
+        <img src="static/img/left-turn-yaw.svg" width="500" height="356" alt="The onboard gyroscope integrated to 148.7 degrees over five seconds. The commanded yaw rate integrated to 114.6 degrees.">
+      </a>
+    </div>
+    <details class="prompt">
+<summary>Go2 left-turn prompts</summary>
+<p class="prompt-label">First user message</p>
+<pre id="turn-user">Use the current IMU, joint feedback and signed velocity command. Do not substitute a fixed movement sequence. Previous actions reset to zero at each start.
+Turn in place left +2.00 rad in 5 s. Command [0,0,0.40]. Accept +1.4..2.6 rad, maximum planar drift 0.30 m. Every foot must lift and land. Mean stance slip &lt;=0.10 m/s.
+The network is a 45→512→256→128→12 MLP. Hidden layers use ELU. The output layer is linear. Each layer uses x @ Wk.T + bk. Observations in order are body gyro ×0.2 (3), projected gravity (3), signed [vx, vy, yaw rate] (3), joint angles minus defaults (12), joint velocities ×0.05 (12), previous action (12). Joint vectors and outputs are grouped by hip, thigh, calf, each FL, FR, RL, RR. Joint targets are default + 0.25 × action, clipped to the joint ranges. Default angles in rad are [0.1,−0.1,0.1,−0.1,0.8,0.8,1.0,1.0,−1.5,−1.5,−1.5,−1.5].
+Unitree Go2 quadruped, about 15 kg, 12 actuated joints. Body axes are x forward, y left, z up. FL, FR, RL, RR denote front left, front right, rear left and rear right. Hip abduction rotates about +x, so a positive angle swings a downward leg toward the left. Thigh and calf rotate about the leg&#x27;s +y axis. A positive thigh angle swings the foot backward. The calf is negative and becomes more negative as the knee bends. Thigh and calf links are each 0.213 m. The 50 Hz policy uses motor PD gains 25 N m/rad and 0.5 N m s/rad. Torque limits are 23.7 N m for hip and thigh and 45.43 N m for calf.
+A dog turning left in place steps its forequarters left and its hindquarters right around the same center.
+As a paw lifts, it follows a short arc around the body center. During stance, the planted paws support the body as it turns left. The next paws take support around the new heading while the center stays in place.</pre>
+<details>
+<summary>System prompt</summary>
+<pre id="turn-system">Edit the weights of a forward-only walking policy in simulation. No training, gradient optimization, parameter sweeps, extra controllers, files or network.
+Python has np, W (editable), W0 (original), forward(W, obs, return_hidden=False), before (250 real forward ticks), info (safety limits), windows (your simulated trials). Each deploy tests one weight set. Up to four submissions and 30 minutes. Unchanged or repeated weights count as submissions and are rejected. Stop on success.
+The safety layer stops a walk for excessive tilt, angular rate, joint range, speed, torque or tracking error. Limits are in info[&#x27;safety&#x27;]. Avoid falls, non-foot contact and limit violations.</pre>
+</details>
+</details>
+  </figure>
 
   <figure class="film">
     <video width="1536" height="768" controls muted loop playsinline preload="metadata"
@@ -36,8 +176,97 @@
     </div>
     <figcaption id="walk">When we lowered the front-right thigh angle input by 0.50 rad, the Go2 pitched forward and touched the floor despite a protective stop. After an operator set it back on its feet, the Go2 walked for five seconds with the edited policy and the offset still active.</figcaption>
     <p class="note">Trial 1. The fault sequence plays at quarter speed. Cuts omit waiting periods and human handling.</p>
+    <details class="prompt">
+<summary>Go2 sensor-recovery prompts</summary>
+<p class="prompt-label">Trial 1 · First user message</p>
+<pre id="fault-user-1">## Situation
+The robot stood up and walked forward with the original weights (version 0). At t = 465.4 s, 5 s into the walk, a fault alarm was raised: the robot&#x27;s behaviour changed suddenly. Then the safety layer stopped the walk 0.3 s after the change (soft stop: roll/pitch rate (100 ms mean) 0.78 rad/s &gt; 0.60). The robot is now standing. The weights have not changed and the fault is still present.
+- Before the fault: walked 5.0 s, body tilt max 0.06 rad, roll/pitch rate max 0.98 rad/s (0.1 s mean max 0.27), joint speed max 4.6 rad/s, mean |q_des - q| 0.139 rad (largest on joint 8).
+- Since the fault: walked 0.3 s, body tilt max 0.06 rad, roll/pitch rate max 0.98 rad/s (0.1 s mean max 0.59), joint speed max 7.4 rad/s, mean |q_des - q| 0.168 rad (largest on joint 8).
+
+## Goal
+Find out what changed and edit the weights so that the robot walks as it did before the fault. The records are in the sandbox (before, alarm).</pre>
+<details>
+<summary>Trial 2 · First user message</summary>
+<pre id="fault-user-2">## Situation
+The robot stood up and walked forward with the original weights (version 0). At t = 699.7 s, 5 s into the walk, a fault alarm was raised: the robot&#x27;s behaviour changed suddenly. Then the safety layer stopped the walk 0.3 s after the change (soft stop: roll/pitch rate (100 ms mean) 0.65 rad/s &gt; 0.60). The robot is now standing. The weights have not changed and the fault is still present.
+- Before the fault: walked 5.0 s, body tilt max 0.06 rad, roll/pitch rate max 0.99 rad/s (0.1 s mean max 0.26), joint speed max 4.6 rad/s, mean |q_des - q| 0.139 rad (largest on joint 8).
+- Since the fault: walked 0.3 s, body tilt max 0.06 rad, roll/pitch rate max 0.68 rad/s (0.1 s mean max 0.49), joint speed max 5.1 rad/s, mean |q_des - q| 0.165 rad (largest on joint 5).
+
+## Goal
+Find out what changed and edit the weights so that the robot walks as it did before the fault. The records are in the sandbox (before, alarm).</pre>
+</details>
+<details>
+<summary>Shared system prompt</summary>
+<pre id="fault-system">You are System 2 of a two-level controller for a quadruped robot. System 1 is a small neural-network policy that makes the robot walk; you can read and rewrite its weights. A fault has appeared somewhere in the robot&#x27;s hardware or sensor path. Find out what changed from the robot&#x27;s own records and edit the weights so that the robot walks as it did before the fault.
+
+## Robot
+Unitree Go2 quadruped, about 15 kg, 12 actuated joints (3 per leg: hip abduction, thigh, calf).
+Legs: FL front-left, FR front-right, RL rear-left, RR rear-right. Body frame: x forward, y left, z up.
+Hip abduction rotates about the body x axis; thigh and calf rotate about the leg&#x27;s y axis (positive thigh angle
+swings the foot backward; the calf is always negative, more negative = more bent).
+Joint order used by the policy (index, name, default angle, range):
+   0 FL_hip    default +0.10 rad, range [-1.05, +1.05] rad
+   1 FR_hip    default -0.10 rad, range [-1.05, +1.05] rad
+   2 RL_hip    default +0.10 rad, range [-1.05, +1.05] rad
+   3 RR_hip    default -0.10 rad, range [-1.05, +1.05] rad
+   4 FL_thigh  default +0.80 rad, range [-1.57, +3.49] rad
+   5 FR_thigh  default +0.80 rad, range [-1.57, +3.49] rad
+   6 RL_thigh  default +1.00 rad, range [-0.52, +4.54] rad
+   7 RR_thigh  default +1.00 rad, range [-0.52, +4.54] rad
+   8 FL_calf   default -1.50 rad, range [-2.72, -0.84] rad
+   9 FR_calf   default -1.50 rad, range [-2.72, -0.84] rad
+  10 RL_calf   default -1.50 rad, range [-2.72, -0.84] rad
+  11 RR_calf   default -1.50 rad, range [-2.72, -0.84] rad
+Control: the policy runs at 50 Hz. Its action a (12, policy order) sets joint position targets
+q_target = default + 0.25 * a, tracked by a PD loop in each motor driver (kp 25 N m/rad, kd 0.5 N m s/rad);
+torque limits 23.7 N m (hip, thigh) and 45.4 N m (calf).
+Sensors: joint encoders (angle, angular velocity) and an IMU in the body (gyroscope in rad/s, orientation
+reported as the gravity direction in the body frame, accelerometer in m/s^2). There is no velocity or position
+sensor for the body and no foot contact sensor in the records.
+
+## System 1
+- An MLP with 4 layers (189324 parameters): W1 (512, 45), b1 (512,), W2 (256, 512), b2 (256,), W3 (128, 256), b3 (128,), W4 (12, 128), b4 (12,). W_k has shape (out, in): h1 = elu(o @ W1.T + b1), ..., a = h3 @ W4.T + b4. Hidden activation elu; the output layer is linear.
+- Every 20 ms it maps the observation o (45 values, all from the robot&#x27;s own sensors and the controller) to the action a (12 values, policy joint order):
+  0-2   body angular velocity from the gyroscope (rad/s) x 0.2
+  3-5   gravity direction in the body frame (unit vector from the IMU orientation; (0, 0, -1) level)
+  6-8   velocity command (vx, vy, yaw rate) = (0.5, 0, 0): walk forward at 0.5 m/s
+  9-20  joint angle minus default angle (rad), policy joint order
+  21-32 joint angular velocity (rad/s) x 0.05, policy joint order
+  33-44 the previous action a
+- Joint targets: q_target = default + 0.25 * a (targets are clipped to the joint ranges; actions are not clipped), tracked by the motor PD loop.
+
+## Protocol: stop and wait
+The robot does not walk while you work; it stands still. It walks only when you call deploy(): your weights replace the running weights while it stands, it walks forward for one 5 s evaluation window, then it stops and stands again. The fault stays present for the rest of the session.
+A safety layer watches every walk and stops it early:
+- soft stop (the robot crouches to thigh 1.36 rad, calf -2.65 rad within 0.3 s, holds 1 s, then stands up to the default pose; standing and crouching use their own targets and gains, so q_des is NaN then): body tilt &gt; 0.35 rad, roll or pitch rate averaged over the last 100 ms &gt; 0.60 rad/s, a joint within 0.10 rad of its range limit, joint speed &gt; 12 rad/s, or PD torque above 95 % of the motor limit for 10 ticks;
+- hard stop (motors off, the robot drops; an operator puts it back on its feet): body tilt &gt; 1.00 rad, or still tilted 2 s after a soft stop.
+Every walk exposes the robot to the fault, and every stop (a hard stop most) risks damage. Check candidates offline in the sandbox before you deploy them.
+
+## Measurements
+Only the robot&#x27;s onboard records: joint encoders (angle, angular velocity), motor torque estimates, the IMU (gyroscope, gravity direction, accelerometer), and what the controller computed (o, a, joint targets). There is no measurement of the body&#x27;s velocity or position, no foot contact sensing and no reward signal. The records hold the sensor values exactly as the controller received them.
+
+## Tools
+- python(code): Python in a persistent sandbox with numpy (np), scipy and math; no simulator, no file access. Predefined names:
+  - W: candidate weights {&quot;W1&quot;, &quot;b1&quot;, &quot;W2&quot;, &quot;b2&quot;, &quot;W3&quot;, &quot;b3&quot;, &quot;W4&quot;, &quot;b4&quot;} (float64; edit in place or assign arrays of the same shape). deploy() sends W.
+  - W0: read-only copy of the original weights.
+  - forward(W, obs, return_hidden=False): policy forward pass on o (..., 45); with return_hidden=True it also returns a dict of hidden layers.
+  - before: records of the last 5 s of normal walking, before the fault.
+  - alarm: records from the moment the fault appeared until the robot stood again.
+  - windows: one entry per deploy(): {&quot;version&quot;, &quot;note&quot;, &quot;walked_s&quot;, &quot;planned_s&quot;, &quot;stop&quot; (None or {&quot;tier&quot;, &quot;reason&quot;, &quot;t&quot;}), &quot;data&quot;}; data holds the records of that window (the walk and the stop that followed).
+  Records are dicts of arrays over control ticks of 20 ms: t (s), mode (0 motors off, 1 standing, 2 walking), obs (45; NaN unless walking), act (12; NaN unless walking), q_des (12; targets the controller sent, default + 0.25 * act), q (12, joint angle), dq (12, joint angular velocity), tau (12, motor torque estimate, N m), gyro (3, rad/s), grav (3), acc (3, m/s^2), ver (deployed weights version).
+  - stops: every safety stop so far; deploys: (t, version, note) of every deployment; info: metadata.
+  Only printed output comes back, truncated to 3,000 characters, so print summaries.
+- deploy(note): deploy the current W and walk one evaluation window. At most 8 deployments.
+- finish(report, success_probability): end the session.
+
+## Success
+After you finish, the experimenters walk a final 5 s window with the deployed weights (the fault still present) and judge it from the same joint and IMU records: success means the robot walks the whole window without a safety stop and its gait (posture, joint amplitudes, joint speeds, body rates, step rhythm, foot sweep) matches its gait before the fault. Second, fewer deployments, fewer stops and less time are better.
+At most 30 assistant turns and 30 minutes from the alarm. The time used and the deployments left are shown after every tool call.
+</pre>
+</details>
+</details>
   </figure>
-  <!-- Future trial video: duplicate the film figure above once footage is available. -->
 
   <section>
     <h2>What the robot sensed</h2>
@@ -102,6 +331,147 @@
       <figcaption>Mean normalized reward across 32 faults for two methods from <a href="https://arxiv.org/pdf/2612.14417#page=7">Figure 4</a>. Each point averages a separate ten-second interval. Shading shows 95% bootstrap confidence intervals across cases. <a href="static/data/recovery.csv" download>Plot data</a></figcaption>
     </figure>
     <p>Opus reached the backward speed target in 3 of 8 runs and the half-speed target in 7 of 8. A run counted if it met the target and stayed upright for at least 90% of a ten-second window.</p>
+    <details class="prompt">
+<summary>Simulation prompt examples</summary>
+<details>
+<summary>Hopper · Fault recovery</summary>
+<p class="prompt-label">First user message</p>
+<pre id="hopper-user">## Situation
+The robot is running. At t = 30 s a fault alarm was raised: performance dropped suddenly. The policy weights have not changed. You are called now, at t = 32 s.
+- Before the alarm: reward per step 2.627, mean forward velocity 1.82 m/s, falls 3.
+- Since the alarm: reward per step 0.035, mean forward velocity -0.00 m/s.
+Per-step reward = 1 (alive bonus) + forward velocity − 0.001·‖action‖².
+
+## Goal
+Find out what changed and edit the weights so that the robot performs as well as before the alarm, as soon as possible. Success criterion: from the time you finish, reward per step ≥ 90% of the pre-alarm level.</pre>
+<details>
+<summary>System prompt</summary>
+<pre id="hopper-system">You are System 2 of a hierarchical controller. System 1 is a small neural-network policy that drives a simulated robot at 125 Hz. You cannot send actions to the robot directly; you change its behaviour only by editing System 1&#x27;s weights. Work like an engineer: inspect the data, form hypotheses, make targeted edits, test them on the running robot, and keep what works. This is an online setting: the robot is running right now and time does not stop.
+
+## Robot
+MuJoCo Hopper-v5. A planar (2-D) one-legged hopping robot: torso, thigh, leg (shin) and foot. One episode is at most 1000 control steps (8 s). Positive x is forward. The episode ends early if the robot falls (becomes unhealthy: torso height or angle out of range).
+
+Observation (11 values, in this order):
+  obs[ 0] rootz position (torso height)
+  obs[ 1] rooty angle (torso pitch)
+  obs[ 2] thigh_joint angle
+  obs[ 3] leg_joint angle
+  obs[ 4] foot_joint angle
+  obs[ 5] rootx velocity (forward speed)
+  obs[ 6] rootz velocity (vertical speed)
+  obs[ 7] rooty angular velocity (torso pitch)
+  obs[ 8] thigh_joint angular velocity
+  obs[ 9] leg_joint angular velocity
+  obs[10] foot_joint angular velocity
+
+Action (3 values, each in [-1, 1]; torque = gear × action):
+  act[0] drives joint thigh_joint: gear 200, joint range [-2.62, 0.0] rad
+  act[1] drives joint leg_joint: gear 200, joint range [-2.62, 0.0] rad
+  act[2] drives joint foot_joint: gear 200, joint range [-0.79, 0.79] rad
+
+## System 1 policy (deterministic)
+h1 = tanh(W1 @ obs + b1)        W1: (64, 11), b1: (64,)
+h2 = tanh(W2 @ h1 + b2)         W2: (64, 64), b2: (64,)
+action = squash(W3 @ h2 + b3)   W3: (3, 64), b3: (3,)
+squash = tanh
+
+## Time
+Robot time runs 1:1 with wall-clock time and never pauses. While you think (each of your responses), while your python code runs, and during observe(), the robot keeps running with the weights deployed at that moment. The run ends at t = 600 s. Episodes are up to 1000 steps and restart automatically; after a fall the robot is down for 2 s with zero reward and zero velocity, then restarts. There is no simulator and no reset you control: the only way to test a candidate is to deploy it on the robot and watch.
+
+## Tools
+- python(code): Python in a persistent sandbox with numpy (np), scipy and math. No simulator, no file access. Predefined names:
+  - W: dict of the candidate weights {&quot;W1&quot;, &quot;b1&quot;, &quot;W2&quot;, &quot;b2&quot;, &quot;W3&quot;, &quot;b3&quot;} (float64). Edit in place or assign arrays of the same shape. deploy() sends W to the robot.
+  - W0: read-only copy of the weights that were deployed when you were called.
+  - forward(W, obs, return_hidden=False): policy forward pass on observations (..., 11); with return_hidden=True returns (actions, {&quot;h1&quot;, &quot;h2&quot;, &quot;z&quot;}).
+  - before: telemetry of the 30 s before the event: before[&quot;t&quot;] (s), before[&quot;obs&quot;] (steps, 11), before[&quot;act&quot;] (steps, 3), before[&quot;rew&quot;], before[&quot;xvel&quot;] (forward velocity, m/s), before[&quot;up&quot;] (False while down after a fall), before[&quot;ver&quot;] (deployed version), before[&quot;ep&quot;] (episode counter). Rows while down are NaN in obs/act.
+  - live: the same fields for the most recent 120 s (refreshed after every tool call).
+  - deploys: list of (robot time s, version, note).
+  - info: task metadata.
+  Only printed output comes back, truncated to 3,000 characters, so print summaries.
+- deploy(note): sends the current W to the robot now.
+- observe(seconds): waits 1 to 60 robot seconds and reports reward per step, mean forward velocity and falls over that window.
+- finish(report, success_probability): ends your session; whatever is deployed keeps running to the end.
+
+## Scoring and rules
+- Your score is measured on the robot itself over the whole period from your call to the end of the run, and separately over the final 120 s. Fast improvements count; a deployment that makes things worse costs you until you replace it.
+- At most 40 assistant turns. The current robot time and time left are shown after every tool call.
+</pre>
+</details>
+</details>
+<details>
+<summary>HalfCheetah · Backward running</summary>
+<p class="prompt-label">First user message</p>
+<pre id="cheetah-user">## Instruction
+The robot is running forward at about 6.40 m/s. At t = 30 s the operator gave a new instruction. You are called now, at t = 32 s.
+The operator wants the robot to move backward (toward −x) as fast as it can and steadily, without falling. Success criterion: mean forward velocity ≤ −3.34 m/s (backward at half the current forward speed or faster) with few falls.
+The reward column in the telemetry is the original forward objective; judge progress by velocity and falls.
+
+## Goal
+Edit the weights so that the robot does this, as soon as possible.</pre>
+<details>
+<summary>System prompt</summary>
+<pre id="cheetah-system">You are System 2 of a hierarchical controller. System 1 is a small neural-network policy that drives a simulated robot at 20 Hz. You cannot send actions to the robot directly; you change its behaviour only by editing System 1&#x27;s weights. Work like an engineer: inspect the data, form hypotheses, make targeted edits, test them on the running robot, and keep what works. This is an online setting: the robot is running right now and time does not stop.
+
+## Robot
+MuJoCo HalfCheetah-v5. A planar (2-D) running robot: a torso with a back leg (thigh, shin, foot) and a front leg (thigh, shin, foot). One episode is at most 1000 control steps (50 s). Positive x is forward. The episode never ends early (the robot may flip over).
+
+Observation (17 values, in this order):
+  obs[ 0] rootz position (torso height)
+  obs[ 1] rooty angle (torso pitch)
+  obs[ 2] bthigh angle
+  obs[ 3] bshin angle
+  obs[ 4] bfoot angle
+  obs[ 5] fthigh angle
+  obs[ 6] fshin angle
+  obs[ 7] ffoot angle
+  obs[ 8] rootx velocity (forward speed)
+  obs[ 9] rootz velocity (vertical speed)
+  obs[10] rooty angular velocity (torso pitch)
+  obs[11] bthigh angular velocity
+  obs[12] bshin angular velocity
+  obs[13] bfoot angular velocity
+  obs[14] fthigh angular velocity
+  obs[15] fshin angular velocity
+  obs[16] ffoot angular velocity
+
+Action (6 values, each in [-1, 1]; torque = gear × action):
+  act[0] drives joint bthigh: gear 120, joint range [-0.52, 1.05] rad
+  act[1] drives joint bshin: gear 90, joint range [-0.78, 0.78] rad
+  act[2] drives joint bfoot: gear 60, joint range [-0.4, 0.78] rad
+  act[3] drives joint fthigh: gear 120, joint range [-1.0, 0.7] rad
+  act[4] drives joint fshin: gear 60, joint range [-1.2, 0.87] rad
+  act[5] drives joint ffoot: gear 30, joint range [-0.5, 0.5] rad
+
+## System 1 policy (deterministic)
+h1 = tanh(W1 @ obs + b1)        W1: (64, 17), b1: (64,)
+h2 = tanh(W2 @ h1 + b2)         W2: (64, 64), b2: (64,)
+action = squash(W3 @ h2 + b3)   W3: (6, 64), b3: (6,)
+squash = tanh
+
+## Time
+Robot time runs 1:1 with wall-clock time and never pauses. While you think (each of your responses), while your python code runs, and during observe(), the robot keeps running with the weights deployed at that moment. The run ends at t = 600 s. Episodes are up to 1000 steps and restart automatically; after a fall the robot is down for 2 s with zero reward and zero velocity, then restarts. There is no simulator and no reset you control: the only way to test a candidate is to deploy it on the robot and watch.
+
+## Tools
+- python(code): Python in a persistent sandbox with numpy (np), scipy and math. No simulator, no file access. Predefined names:
+  - W: dict of the candidate weights {&quot;W1&quot;, &quot;b1&quot;, &quot;W2&quot;, &quot;b2&quot;, &quot;W3&quot;, &quot;b3&quot;} (float64). Edit in place or assign arrays of the same shape. deploy() sends W to the robot.
+  - W0: read-only copy of the weights that were deployed when you were called.
+  - forward(W, obs, return_hidden=False): policy forward pass on observations (..., 17); with return_hidden=True returns (actions, {&quot;h1&quot;, &quot;h2&quot;, &quot;z&quot;}).
+  - before: telemetry of the 30 s before the event: before[&quot;t&quot;] (s), before[&quot;obs&quot;] (steps, 17), before[&quot;act&quot;] (steps, 6), before[&quot;rew&quot;], before[&quot;xvel&quot;] (forward velocity, m/s), before[&quot;up&quot;] (False while down after a fall), before[&quot;ver&quot;] (deployed version), before[&quot;ep&quot;] (episode counter). Rows while down are NaN in obs/act.
+  - live: the same fields for the most recent 120 s (refreshed after every tool call).
+  - deploys: list of (robot time s, version, note).
+  - info: task metadata.
+  Only printed output comes back, truncated to 3,000 characters, so print summaries.
+- deploy(note): sends the current W to the robot now.
+- observe(seconds): waits 1 to 60 robot seconds and reports reward per step, mean forward velocity and falls over that window.
+- finish(report, success_probability): ends your session; whatever is deployed keeps running to the end.
+
+## Scoring and rules
+- Your score is measured on the robot itself over the whole period from your call to the end of the run, and separately over the final 120 s. Fast improvements count; a deployment that makes things worse costs you until you replace it.
+- At most 40 assistant turns. The current robot time and time left are shown after every tool call.
+</pre>
+</details>
+</details>
+</details>
   </section>
 
   <details class="citation">
@@ -118,23 +488,33 @@
   </details>
 </main>
 <script>
-  const video = document.querySelector('video');
-  const chapters = document.querySelector('.chapters');
-  const links = Array.from(chapters.children);
-  chapters.hidden = false;
-  for (const link of links) {
-    link.addEventListener('click', () => {
-      video.currentTime = Number(link.dataset.start);
-      video.play().catch(() => {});
+  const films = document.querySelectorAll('figure.film');
+  const videos = Array.from(films, film => film.querySelector('video'));
+  for (const film of films) {
+    const video = film.querySelector('video');
+    video.addEventListener('play', () => {
+      if (!video.paused) for (const other of videos) if (other !== video) other.pause();
     });
+    const chapters = film.querySelector('.chapters');
+    if (!chapters) continue;
+    const links = Array.from(chapters.children);
+    function indicateChapter() {
+      const current = links.filter(link => video.currentTime >= Number(link.dataset.start)).pop();
+      for (const link of links) link.setAttribute('aria-pressed', String(link === current));
+    }
+    for (const link of links) {
+      link.addEventListener('click', () => {
+        video.currentTime = Number(link.dataset.start);
+        indicateChapter();
+        video.play().catch(() => {});
+      });
+    }
+    chapters.hidden = false;
+    indicateChapter();
+    video.addEventListener('timeupdate', indicateChapter);
+    video.addEventListener('seeked', indicateChapter);
   }
-  function indicateWalk() {
-    const current = links.filter(el => video.currentTime >= Number(el.dataset.start)).pop();
-    for (const link of links) link.setAttribute('aria-pressed', String(link === current));
-  }
-  indicateWalk();
-  video.addEventListener('timeupdate', indicateWalk);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => {});
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) videos[0].play().catch(() => {});
 </script>
 </body>
 </html>

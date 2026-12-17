@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="356" viewBox="0 0 500 356" role="img" aria-labelledby="t desc">
+<title id="t">Left turn on the physical Go2</title><desc id="desc">The 0.40 rad/s yaw command integrates to 114.6 degrees over five seconds. Integrating the onboard gyroscope about the body z-axis gives 148.7 degrees in the filmed trial.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}</style>
+<text x="8.0" y="19.0" fill="#151e27" font-size="17" text-anchor="start" font-weight="600">Integrated yaw (°)</text>
+<path d="M48.00 251.00L418.00 251.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="37.0" y="256.0" fill="#526273" font-size="16" text-anchor="end" font-weight="400">0</text>
+<path d="M48.00 210.05L418.00 210.05" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="37.0" y="215.1" fill="#526273" font-size="16" text-anchor="end" font-weight="400">30</text>
+<path d="M48.00 169.10L418.00 169.10" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="37.0" y="174.1" fill="#526273" font-size="16" text-anchor="end" font-weight="400">60</text>
+<path d="M48.00 128.15L418.00 128.15" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="37.0" y="133.2" fill="#526273" font-size="16" text-anchor="end" font-weight="400">90</text>
+<path d="M48.00 87.20L418.00 87.20" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="37.0" y="92.2" fill="#526273" font-size="16" text-anchor="end" font-weight="400">120</text>
+<path d="M48.00 46.25L418.00 46.25" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="37.0" y="51.2" fill="#526273" font-size="16" text-anchor="end" font-weight="400">150</text>
+<path d="M48.00 251.00L48.00 257.00" fill="none" stroke="#9da9b3" stroke-width="1" stroke-dasharray="none"/>
+<text x="48.0" y="277.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">0</text>
+<path d="M122.00 251.00L122.00 257.00" fill="none" stroke="#9da9b3" stroke-width="1" stroke-dasharray="none"/>
+<text x="122.0" y="277.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">1</text>
+<path d="M196.00 251.00L196.00 257.00" fill="none" stroke="#9da9b3" stroke-width="1" stroke-dasharray="none"/>
+<text x="196.0" y="277.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">2</text>
+<path d="M270.00 251.00L270.00 257.00" fill="none" stroke="#9da9b3" stroke-width="1" stroke-dasharray="none"/>
+<text x="270.0" y="277.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">3</text>
+<path d="M344.00 251.00L344.00 257.00" fill="none" stroke="#9da9b3" stroke-width="1" stroke-dasharray="none"/>
+<text x="344.0" y="277.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">4</text>
+<path d="M418.00 251.00L418.00 257.00" fill="none" stroke="#9da9b3" stroke-width="1" stroke-dasharray="none"/>
+<text x="418.0" y="277.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">5</text>
+<path d="M48.00 251.00L418.00 251.00" fill="none" stroke="#9da9b3" stroke-width="1" stroke-dasharray="none"/>
+<path d="M48.00 251.00L418.00 94.58" fill="none" stroke="#151e27" stroke-width="2.4" stroke-dasharray="6 5"/>
+<path d="M48.00 251.00L49.48 251.01L50.96 251.02L52.44 250.64L53.92 250.10L55.40 249.57L56.88 249.16L58.36 248.86L59.84 248.55L61.32 248.22L62.80 247.91L64.28 247.72L65.76 247.58L67.24 247.42L68.72 247.19L70.20 246.85L71.68 246.43L73.16 245.92L74.64 245.27L76.12 244.47L77.60 243.44L79.08 242.44L80.56 241.69L82.04 241.40L83.52 241.38L85.00 241.37L86.48 241.24L87.96 240.93L89.44 240.42L90.92 239.72L92.40 238.87L93.88 238.04L95.36 237.23L96.84 236.45L98.32 235.71L99.80 235.00L101.28 234.23L102.76 233.31L104.24 232.07L105.72 230.58L107.20 228.94L108.68 227.18L110.16 225.67L111.64 224.35L113.12 223.55L114.60 223.04L116.08 222.74L117.56 222.52L119.04 222.18L120.52 221.69L122.00 221.05L123.48 220.30L124.96 219.53L126.44 218.64L127.92 217.63L129.40 216.64L130.88 215.63L132.36 214.52L133.84 213.26L135.32 211.89L136.80 210.41L138.28 208.81L139.76 207.31L141.24 206.33L142.72 205.90L144.20 205.76L145.68 205.68L147.16 205.52L148.64 205.15L150.12 204.53L151.60 203.83L153.08 203.06L154.56 202.37L156.04 201.52L157.52 200.55L159.00 199.53L160.48 198.49L161.96 197.35L163.44 196.10L164.92 194.64L166.40 193.05L167.88 191.40L169.36 190.07L170.84 189.33L172.32 189.13L173.80 189.00L175.28 188.91L176.76 188.73L178.24 188.37L179.72 187.79L181.20 187.10L182.68 186.36L184.16 185.59L185.64 184.69L187.12 183.70L188.60 182.70L190.08 181.68L191.56 180.55L193.04 179.30L194.52 177.88L196.00 176.34L197.48 174.79L198.96 173.48L200.44 172.84L201.92 172.66L203.40 172.51L204.88 172.36L206.36 172.11L207.84 171.70L209.32 171.07L210.80 170.36L212.28 169.53L213.76 168.69L215.24 167.83L216.72 166.86L218.20 165.90L219.68 164.89L221.16 163.78L222.64 162.47L224.12 161.01L225.60 159.39L227.08 157.77L228.56 156.45L230.04 155.76L231.52 155.46L233.00 155.21L234.48 155.05L235.96 154.86L237.44 154.50L238.92 153.89L240.40 153.10L241.88 152.29L243.36 151.44L244.84 150.55L246.32 149.57L247.80 148.58L249.28 147.56L250.76 146.49L252.24 145.23L253.72 143.76L255.20 142.19L256.68 140.68L258.16 139.32L259.64 138.59L261.12 138.30L262.60 138.07L264.08 137.82L265.56 137.52L267.04 137.04L268.52 136.36L270.00 135.58L271.48 134.73L272.96 133.89L274.44 132.99L275.92 131.99L277.40 130.99L278.88 129.96L280.36 128.82L281.84 127.51L283.32 126.00L284.80 124.38L286.28 122.75L287.76 121.38L289.24 120.68L290.72 120.30L292.20 119.99L293.68 119.80L295.16 119.56L296.64 119.11L298.12 118.42L299.60 117.66L301.08 116.84L302.56 115.95L304.04 114.97L305.52 113.97L307.00 112.96L308.48 111.92L309.96 110.70L311.44 109.32L312.92 107.78L314.40 106.14L315.88 104.41L317.36 103.03L318.84 102.26L320.32 101.96L321.80 101.80L323.28 101.71L324.76 101.53L326.24 101.14L327.72 100.52L329.20 99.77L330.68 98.97L332.16 98.19L333.64 97.30L335.12 96.31L336.60 95.31L338.08 94.29L339.56 93.20L341.04 91.93L342.52 90.43L344.00 88.85L345.48 87.18L346.96 85.75L348.44 84.93L349.92 84.64L351.40 84.60L352.88 84.56L354.36 84.38L355.84 83.91L357.32 83.27L358.80 82.51L360.28 81.71L361.76 80.88L363.24 80.00L364.72 79.01L366.20 77.99L367.68 76.96L369.16 75.82L370.64 74.50L372.12 73.02L373.60 71.42L375.08 69.70L376.56 68.19L378.04 67.43L379.52 67.11L381.00 66.96L382.48 66.90L383.96 66.84L385.44 66.57L386.92 66.01L388.40 65.31L389.88 64.54L391.36 63.79L392.84 62.91L394.32 61.95L395.80 60.90L397.28 59.82L398.76 58.66L400.24 57.36L401.72 55.92L403.20 54.32L404.68 52.65L406.16 51.19L407.64 50.39L409.12 50.04L410.60 49.93L412.08 49.90L413.56 49.74L415.04 49.41L416.52 48.81L418.00 48.09" fill="none" stroke="#c0421a" stroke-width="3.2" stroke-linejoin="round"/>
+<circle cx="418.00" cy="94.58" r="4.5" fill="#151e27"/>
+<text x="427.0" y="99.6" fill="#151e27" font-size="17" text-anchor="start" font-weight="600">114.6°</text>
+<circle cx="418.00" cy="48.09" r="4.5" fill="#c0421a"/>
+<text x="427.0" y="53.1" fill="#c0421a" font-size="17" text-anchor="start" font-weight="600">148.7°</text>
+<text x="233.0" y="307.0" fill="#151e27" font-size="17" text-anchor="middle" font-weight="400">Walking time (s)</text>
+<path d="M68.00 339.00L103.00 339.00" fill="none" stroke="#151e27" stroke-width="2.5" stroke-dasharray="6 5"/>
+<text x="113.0" y="345.0" fill="#151e27" font-size="17" text-anchor="start" font-weight="400">Command</text>
+<path d="M258.00 339.00L293.00 339.00" fill="none" stroke="#c0421a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="303.0" y="345.0" fill="#c0421a" font-size="17" text-anchor="start" font-weight="400">Gyroscope</text>
+</svg>
