@@ -52,7 +52,7 @@ pre { font: .82em/1.55 ui-monospace, monospace; white-space: pre-wrap; overflow-
   body { font-size: 16px }
 }
 @media (max-width: 540px) {
-  .authors { font-size: 14px; column-gap: .7em }
+  .authors { font-size: 14px; column-gap: .7em; max-width: 18em; margin-inline: auto }
   .affiliation { font-size: 13px }
   .notes { font-size: 12px }
   header { margin-bottom: 20px }
