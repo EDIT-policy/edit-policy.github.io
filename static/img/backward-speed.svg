@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="356" viewBox="0 0 500 356" role="img" aria-labelledby="t desc">
-<title id="t">Forward and backward leg odometry</title><desc id="desc">Same hardware session, four legs. Stance-phase foot sweep over seconds one through five gives a mean of +0.276 m/s for the original forward walk and −0.308 m/s for the edited backward walk. These are onboard estimates.</desc>
+<title id="t">Go2 velocity estimates</title><desc id="desc">Over the last four seconds, leg odometry averaged +0.276 m/s forward and −0.308 m/s backward in the same session. Video and joint data give a separate estimate of −0.35 m/s for the backward walk.</desc>
 <style>text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}</style>
-<text x="8.0" y="19.0" fill="#151e27" font-size="17" text-anchor="start" font-weight="600">Leg odometry (m/s)</text>
+<text x="8.0" y="19.0" fill="#151e27" font-size="17" text-anchor="start" font-weight="600">Forward velocity (m/s)</text>
 <text x="480.0" y="19.0" fill="#526273" font-size="16" text-anchor="end" font-weight="400">1–5 s</text>
-<path d="M114.00 38.00L114.00 256.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
-<text x="114.0" y="279.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">−0.4</text>
-<path d="M200.00 38.00L200.00 256.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
-<text x="200.0" y="279.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">−0.2</text>
-<path d="M286.00 38.00L286.00 256.00" fill="none" stroke="#9da9b3" stroke-width="1.6" stroke-dasharray="none"/>
-<text x="286.0" y="279.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">0</text>
-<path d="M372.00 38.00L372.00 256.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
-<text x="372.0" y="279.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">+0.2</text>
-<path d="M458.00 38.00L458.00 256.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
-<text x="458.0" y="279.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">+0.4</text>
-<path d="M114.00 256.00L458.00 256.00" fill="none" stroke="#9da9b3" stroke-width="1" stroke-dasharray="none"/>
-<path d="M8.00 201.00L480.00 201.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<path d="M114.00 38.00L114.00 283.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="114.0" y="305.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">−0.4</text>
+<path d="M200.00 38.00L200.00 283.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="200.0" y="305.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">−0.2</text>
+<path d="M286.00 38.00L286.00 283.00" fill="none" stroke="#9da9b3" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="286.0" y="305.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">0</text>
+<path d="M372.00 38.00L372.00 283.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="372.0" y="305.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">+0.2</text>
+<path d="M458.00 38.00L458.00 283.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
+<text x="458.0" y="305.0" fill="#526273" font-size="16" text-anchor="middle" font-weight="400">+0.4</text>
+<path d="M114.00 283.00L458.00 283.00" fill="none" stroke="#9da9b3" stroke-width="1" stroke-dasharray="none"/>
+<path d="M8.00 195.00L480.00 195.00" fill="none" stroke="#dbe1e6" stroke-width="1" stroke-dasharray="none"/>
 <text x="8.0" y="60.0" fill="#526273" font-size="16" text-anchor="start" font-weight="400">Front left</text>
 <path d="M286.00 55.00L398.92 55.00" fill="none" stroke="#151e27" stroke-width="3" stroke-dasharray="none"/>
 <circle cx="398.92" cy="55.00" r="4.5" fill="#151e27"/>
@@ -35,14 +35,18 @@
 <circle cx="411.03" cy="175.00" r="4.5" fill="#151e27"/>
 <path d="M286.00 175.00L146.92 175.00" fill="none" stroke="#c0421a" stroke-width="3" stroke-dasharray="none"/>
 <rect x="142.92" y="171.00" width="8" height="8" fill="#c0421a"/>
-<text x="8.0" y="236.0" fill="#151e27" font-size="16" text-anchor="start" font-weight="600">Mean</text>
-<path d="M286.00 231.00L404.62 231.00" fill="none" stroke="#151e27" stroke-width="4.5" stroke-dasharray="none"/>
-<circle cx="404.62" cy="231.00" r="5.5" fill="#151e27"/>
-<text x="393.6" y="222.0" fill="#151e27" font-size="17" text-anchor="end" font-weight="600">+0.276</text>
-<path d="M286.00 231.00L153.71 231.00" fill="none" stroke="#c0421a" stroke-width="4.5" stroke-dasharray="none"/>
-<rect x="148.71" y="226.00" width="10" height="10" fill="#c0421a"/>
-<text x="164.7" y="222.0" fill="#c0421a" font-size="17" text-anchor="start" font-weight="600">−0.308</text>
-<text x="286.0" y="307.0" fill="#151e27" font-size="17" text-anchor="middle" font-weight="400">Forward velocity</text>
+<text x="8.0" y="228.0" fill="#151e27" font-size="16" text-anchor="start" font-weight="600">Leg mean</text>
+<path d="M286.00 223.00L404.62 223.00" fill="none" stroke="#151e27" stroke-width="4.5" stroke-dasharray="none"/>
+<circle cx="404.62" cy="223.00" r="5.5" fill="#151e27"/>
+<text x="393.6" y="214.0" fill="#151e27" font-size="17" text-anchor="end" font-weight="600">+0.276</text>
+<path d="M286.00 223.00L153.71 223.00" fill="none" stroke="#c0421a" stroke-width="4.5" stroke-dasharray="none"/>
+<rect x="148.71" y="218.00" width="10" height="10" fill="#c0421a"/>
+<text x="164.7" y="214.0" fill="#c0421a" font-size="17" text-anchor="start" font-weight="600">−0.308</text>
+<path d="M8 241H480" fill="none" stroke="#dbe1e6"/>
+<text x="8" y="274" fill="#151e27" font-size="16" font-weight="600">Video + joints</text>
+<path d="M286 269H136.07" fill="none" stroke="#c0421a" stroke-width="4.5"/>
+<rect x="131.07" y="264" width="10" height="10" fill="#c0421a"/>
+<text x="147.1" y="260" fill="#c0421a" font-size="17" font-weight="600">≈ −0.35</text>
 <path d="M47.00 339.00L80.00 339.00" fill="none" stroke="#151e27" stroke-width="3" stroke-dasharray="none"/>
 <circle cx="64.00" cy="339.00" r="4.5" fill="#151e27"/>
 <text x="90.0" y="345.0" fill="#151e27" font-size="17" text-anchor="start" font-weight="400">Forward reference</text>
