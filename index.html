@@ -16,8 +16,8 @@
     <p class="affiliation"><sup>1</sup> POSTECH &nbsp; <sup>2</sup> Seoul National University of Science and Technology</p>
     <p class="notes">* Equal contribution &nbsp; † Corresponding author</p>
     <nav aria-label="Research links">
-      <a href="https://arxiv.org/pdf/2612.14417">Paper</a>
-      <a href="https://arxiv.org/abs/2612.14417">arXiv</a>
+      <a href="https://arxiv.org/pdf/2612.14417" data-event="paper-pdf">Paper</a>
+      <a href="https://arxiv.org/abs/2612.14417" data-event="arxiv-abstract">arXiv</a>
     </nav>
   </header>
 
@@ -323,7 +323,7 @@ At most 30 assistant turns and 30 minutes from the alarm. The time used and the 
           <img width="746" height="405" src="static/img/recovery.svg" alt="Mean normalized reward over time in 32 simulated faults. EDIT recovers faster than fine-tuning without pauses.">
         </picture>
       </a>
-      <figcaption>Mean normalized reward across 32 faults for two methods from <a href="https://arxiv.org/pdf/2612.14417#page=7">Figure 4</a>. Each point averages a separate ten-second interval. Shading shows 95% bootstrap confidence intervals across cases. <a href="static/data/recovery.csv" download>Plot data</a></figcaption>
+      <figcaption>Mean normalized reward across 32 faults for two methods from <a href="https://arxiv.org/pdf/2612.14417#page=7" data-event="paper-figure">Figure 4</a>. Each point averages a separate ten-second interval. Shading shows 95% bootstrap confidence intervals across cases. <a href="static/data/recovery.csv" download>Plot data</a></figcaption>
     </figure>
     <p>Opus reached the backward speed target in 3 of 8 runs and the half-speed target in 7 of 8. A run counted if it met the target and stayed upright for at least 90% of a ten-second window.</p>
     <details class="prompt">
@@ -481,6 +481,7 @@ Robot time runs 1:1 with wall-clock time and never pauses. While you think (each
 }</pre>
     <p class="note"><a href="static/unitree-license.txt">Unitree Go2 model license</a></p>
   </details>
+  <footer class="note">We use <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a> for visits, referring sites, countries and paper link clicks.</footer>
 </main>
 <script>
   const films = document.querySelectorAll('figure.film');
@@ -510,6 +511,37 @@ Robot time runs 1:1 with wall-clock time and never pauses. While you think (each
     video.addEventListener('seeked', indicateChapter);
   }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) videos[0].play().catch(() => {});
+</script>
+<script>
+  if (location.origin === 'https://edit-policy.github.io' && window === top &&
+      !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+    const endpoint = 'https://edit-policy.goatcounter.com/count';
+    const source = /^https?:\/\//.test(document.referrer) ? new URL(document.referrer).origin : '';
+    function count(event) {
+      const params = new URLSearchParams({p: event || '/', t: event || 'EDIT', r: source});
+      if (event) {
+        params.set('e', '1');
+        params.set('ns', '1');
+      }
+      if (navigator.webdriver) params.set('b', '153');
+      fetch(endpoint + '?' + params, {
+        mode: 'no-cors', credentials: 'omit', cache: 'no-store', keepalive: true, referrerPolicy: 'origin'
+      }).catch(() => {});
+    }
+    function countVisit() {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', countVisit);
+      count();
+    }
+    document.addEventListener('visibilitychange', countVisit);
+    countVisit();
+    for (const link of document.querySelectorAll('a[data-event]')) {
+      link.addEventListener('click', () => count(link.dataset.event));
+      link.addEventListener('auxclick', e => {
+        if (e.button === 1) count(link.dataset.event);
+      });
+    }
+  }
 </script>
 </body>
 </html>
