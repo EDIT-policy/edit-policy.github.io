@@ -513,11 +513,39 @@ Robot time runs 1:1 with wall-clock time and never pauses. While you think (each
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) videos[0].play().catch(() => {});
 </script>
 <script>
-  if (location.origin === 'https://edit-policy.github.io' && window === top &&
-      !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+  if (location.origin === 'https://edit-policy.github.io' && window === top) {
+    // An explicit, repeatable opt-out applies to this origin and browser profile.
+    let notice;
+    function excludeBrowser() {
+      if (location.hash !== '#exclude-me') return;
+      if (!notice) {
+        notice = document.createElement('p');
+        notice.id = 'analytics-status';
+        notice.className = 'note';
+        notice.setAttribute('role', 'status');
+        document.querySelector('header').append(notice);
+      }
+      try {
+        localStorage.setItem('skipgc', 't');
+        notice.textContent = 'Visits and paper clicks are excluded in this browser.';
+      } catch {
+        notice.textContent = 'Storage is blocked. This visit is excluded, but the preference could not be saved.';
+      }
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+    excludeBrowser();
+    window.addEventListener('hashchange', excludeBrowser);
+
     const endpoint = 'https://edit-policy.goatcounter.com/count';
     const source = /^https?:\/\//.test(document.referrer) ? new URL(document.referrer).origin : '';
     function count(event) {
+      if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
+          location.hash === '#exclude-me' || notice) return;
+      try {
+        if (localStorage.getItem('skipgc') === 't') return;
+      } catch {
+        return;
+      }
       const params = new URLSearchParams({p: event || '/', t: event || 'EDIT', r: source});
       if (event) {
         params.set('e', '1');
