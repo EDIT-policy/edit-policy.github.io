@@ -470,6 +470,27 @@ Robot time runs 1:1 with wall-clock time and never pauses. While you think (each
 </details>
   </section>
 
+  <section>
+    <h2>Go2 behaviors in simulation</h2>
+    <p>We also edited the same forward-only Go2 policy in MuJoCo simulation to produce six new behaviors without retraining.</p>
+    <figure class="film" style="margin-top:24px">
+      <video class="wide" width="1920" height="720" controls muted loop playsinline preload="metadata"
+             poster="static/img/go2-sim-behaviors.jpg" src="static/videos/go2-sim-behaviors.mp4"
+             aria-label="Simulated Unitree Go2 performing six edited behaviors side by side with Opus 5.6 and GPT-6.3 Astra" aria-describedby="go2-sim">
+        <a href="static/videos/go2-sim-behaviors.mp4">Watch the six simulated Go2 behaviors</a>
+      </video>
+      <div class="chapters" hidden aria-label="Jump to a behavior" role="group">
+        <button data-start="0">Backward</button>
+        <button data-start="7">Turn</button>
+        <button data-start="14">Sidestep</button>
+        <button data-start="21">Step climb</button>
+        <button data-start="31">Flip</button>
+        <button data-start="36">Upright</button>
+      </div>
+      <figcaption id="go2-sim">Side-by-side comparison of Opus 5.6 and GPT-6.3 Astra across backward walking, turning in place, sidestepping, step climbing, flipping, and standing upright.</figcaption>
+    </figure>
+  </section>
+
   <details class="citation">
     <summary>Citation</summary>
     <pre>@misc{cho2026edit,
@@ -480,9 +501,7 @@ Robot time runs 1:1 with wall-clock time and never pauses. While you think (each
   archivePrefix={arXiv},
   primaryClass={cs.RO}
 }</pre>
-    <p class="note"><a href="static/unitree-license.txt">Unitree Go2 model license</a></p>
   </details>
-  <footer class="note">We use <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a> for visits, referring sites, countries and paper link clicks.</footer>
 </main>
 <script>
   const films = document.querySelectorAll('figure.film');
