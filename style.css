@@ -16,6 +16,7 @@ a:hover { color: #0d3258 }
 video, img { width: 100%; height: auto; display: block }
 video { background: #111; border-radius: 7px; aspect-ratio: 2 }
 video.wide { aspect-ratio: 8 / 3 }
+video.hd { aspect-ratio: 16 / 9 }
 .chapters:not([hidden]) { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 clamp(10px, 3vw, 28px); margin-top: 8px }
 button { font: inherit; font-size: 15px; padding: 9px 0; border: 0; background: transparent; color: #515d69; cursor: pointer }
 button:hover, button[aria-pressed=true] { color: #115ea7; text-decoration: underline; text-underline-offset: 5px }
