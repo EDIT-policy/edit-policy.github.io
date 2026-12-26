@@ -30,7 +30,7 @@ figcaption { margin-top: 17px }
 .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 12px; margin-top: 14px }
 .gallery video { aspect-ratio: 1; background: #eef2f6 }
 .gallery figcaption { margin-top: 6px; text-align: center; color: #273546 }
-.film + .film { margin-top: clamp(44px,6vw,76px) }
+.film + .film, section + .film { margin-top: clamp(44px,6vw,76px) }
 .film figcaption { margin-top: 12px; color: inherit; font-size: inherit }
 .note { margin-top: 6px }
 .sensor { display: grid; grid-template-columns: 1fr 1fr; gap: 3%; align-items: center; margin-top: 32px }
