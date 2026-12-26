@@ -26,6 +26,10 @@ section, .citation { margin-top: clamp(44px,6vw,76px) }
 section > p, summary + p { margin-top: 13px }
 figcaption { margin-top: 17px }
 .duration { white-space: nowrap }
+.picks { margin-top: 20px; gap: 0 clamp(12px, 2vw, 22px) }
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 12px; margin-top: 14px }
+.gallery video { aspect-ratio: 1; background: #eef2f6 }
+.gallery figcaption { margin-top: 6px; text-align: center; color: #273546 }
 .film + .film { margin-top: clamp(44px,6vw,76px) }
 .film figcaption { margin-top: 12px; color: inherit; font-size: inherit }
 .note { margin-top: 6px }
@@ -46,6 +50,7 @@ details p { margin-bottom: 12px; font-size: 16px }
 .citation summary { color: inherit }
 pre { font: .82em/1.55 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
 @media (max-width: 700px) {
+  .gallery { grid-template-columns: 1fr 1fr; gap: 14px 10px }
   .robots { grid-template-columns: 1fr 1fr }
   .sensor { display: flex; flex-direction: column; gap: 22px; margin-top: 24px }
   .sensor > * { width: min(100%,470px) }
@@ -62,6 +67,8 @@ pre { font: .82em/1.55 ui-monospace, monospace; white-space: pre-wrap; overflow-
   .film video { width: calc(100% + 36px); max-width: none; margin-inline: -18px; border-radius: 0 }
   button { font-size: clamp(11px,3.15vw,14px) }
   .chapters:not([hidden]) { gap: 0; justify-content: space-between }
+  .picks:not([hidden]) { gap: 0 16px; justify-content: center }
+  .picks button { font-size: 14px }
   figcaption, .note { font-size: 14px }
 }
 
